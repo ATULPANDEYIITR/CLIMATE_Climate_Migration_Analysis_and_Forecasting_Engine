@@ -41,6 +41,13 @@ def test_summary_and_training_endpoints_use_configured_dataset(
     training = client.post("/api/v1/train")
     assert summary.status_code == 200
     assert summary.json()["total_observations"] == 10
+    readiness = client.get("/ready")
+    assert readiness.status_code == 200
+    assert readiness.json() == {
+        "status": "ready",
+        "total_observations": 10,
+        "region_count": 1,
+    }
     assert training.status_code == 200
     assert training.json()["algorithm"] == "region_specific_ridge_regression"
 
