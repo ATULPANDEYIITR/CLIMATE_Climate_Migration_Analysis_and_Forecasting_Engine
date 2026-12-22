@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -31,7 +31,7 @@ class RidgeRegressor:
     scale_: np.ndarray | None = None
     coefficients_: np.ndarray | None = None
 
-    def fit(self, records: list[ClimateMigrationRecord]) -> "RidgeRegressor":
+    def fit(self, records: list[ClimateMigrationRecord]) -> RidgeRegressor:
         if not records:
             raise ValueError("At least one observation is required.")
         self.base_year = min(record.year for record in records)

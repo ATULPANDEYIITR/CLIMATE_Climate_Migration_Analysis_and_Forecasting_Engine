@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from collections.abc import Iterable
-import math
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +38,7 @@ class ClimateMigrationEngine:
     @classmethod
     def from_csv(
         cls, path: str | Path, alpha: float = 1.0
-    ) -> "ClimateMigrationEngine":
+    ) -> ClimateMigrationEngine:
         return cls(load_records(path), alpha=alpha)
 
     def summary(self) -> dict:

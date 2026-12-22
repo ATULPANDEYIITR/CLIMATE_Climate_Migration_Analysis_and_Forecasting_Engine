@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
-import math
 from typing import Any
 
 from .errors import DataValidationError
@@ -76,7 +76,7 @@ class ClimateMigrationRecord:
     net_migration: float
 
     @classmethod
-    def from_mapping(cls, values: Mapping[str, Any]) -> "ClimateMigrationRecord":
+    def from_mapping(cls, values: Mapping[str, Any]) -> ClimateMigrationRecord:
         year = _year(values.get("year"))
         region = _region(values.get("region"))
         temperature, precipitation, drought, exposed = _climate(values)
@@ -96,7 +96,7 @@ class ClimateScenario:
     population_exposed: float
 
     @classmethod
-    def from_mapping(cls, values: Mapping[str, Any]) -> "ClimateScenario":
+    def from_mapping(cls, values: Mapping[str, Any]) -> ClimateScenario:
         year = _year(values.get("year"))
         region = _region(values.get("region"))
         temperature, precipitation, drought, exposed = _climate(values)

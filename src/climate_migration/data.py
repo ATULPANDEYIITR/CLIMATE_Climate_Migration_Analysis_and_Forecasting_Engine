@@ -6,7 +6,7 @@ import csv
 from pathlib import Path
 
 from .errors import DataValidationError
-from .schema import ClimateMigrationRecord, REQUIRED_COLUMNS
+from .schema import REQUIRED_COLUMNS, ClimateMigrationRecord
 
 MAX_FILE_BYTES = 100 * 1024 * 1024
 MAX_DATA_ROWS = 1_000_000
