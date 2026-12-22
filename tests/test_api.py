@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from climate_migration.api import create_app
@@ -148,3 +149,16 @@ def test_forecast_rejects_non_finite_scenario_values(
         ]
     }
     assert client.post("/api/v1/forecast", json=payload).status_code == 422
+
+
+def test_api_rejects_short_configured_api_key(monkeypatch) -> None:
+    monkeypatch.setenv("CLIMATE_API_KEY", "too-short")
+    with pytest.raises(RuntimeError, match="at least 32 characters"):
+        create_app("unused.csv")
+
+
+def test_vercel_entrypoint_exports_fastapi_application(monkeypatch) -> None:
+    monkeypatch.delenv("CLIMATE_API_KEY", raising=False)
+    from app import app
+
+    assert app.title.startswith("CLIMATE")
