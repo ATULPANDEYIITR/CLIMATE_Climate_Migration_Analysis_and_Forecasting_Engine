@@ -16,7 +16,7 @@ Positive `net_migration` means net inflow; negative means net outflow. The sourc
 
 Each `(region, year)` pair must be unique. The loader rejects missing required columns, duplicate column names, invalid numeric values, infinite values, out-of-range values, duplicate region-years, empty datasets, files over 100 MiB, and datasets over one million rows.
 
-At least five observations are required per region to fit a baseline. The engine attempts a latest-period temporal holdout when the resulting training partition still contains at least five rows. Otherwise, it reports that holdout metrics are unavailable for that region. Forecast scenarios must be later than that region's latest historical observation.
+At least five observations are required per region to fit a baseline. The engine attempts a latest-period temporal holdout when the resulting training partition still contains at least five rows. Otherwise, it reports that holdout metrics are unavailable for that region. Where holdout metrics exist, ridge-regression MAE and RMSE are compared with a last-observation persistence benchmark. A positive `ridge_mae_improvement_vs_persistence_people` means the ridge model has lower MAE than the persistence baseline; a negative value means it performs worse. Forecast scenarios must be later than that region's latest historical observation.
 
 The allowed numerical ranges are input guardrails, not scientific validity thresholds. Users must verify source definitions, units, coverage, missingness, revisions, and comparability before interpreting results.
 
