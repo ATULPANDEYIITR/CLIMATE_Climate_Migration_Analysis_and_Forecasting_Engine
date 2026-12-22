@@ -43,5 +43,15 @@ jobs:
       - name: Run tests
         run: pytest
 
+      - name: Audit installed dependencies
+        run: pip-audit
+
+      - name: Smoke-test CLI workflows
+        run: |
+          climate-migration validate examples/synthetic_demo.csv
+          climate-migration analyze examples/synthetic_demo.csv
+          climate-migration train examples/synthetic_demo.csv
+          climate-migration forecast examples/synthetic_demo.csv examples/future_scenarios.json
+
       - name: Build wheel
         run: python -m pip wheel . --no-deps --wheel-dir dist
