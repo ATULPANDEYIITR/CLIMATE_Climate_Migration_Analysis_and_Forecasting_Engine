@@ -1,10 +1,7 @@
-"""
-CLIMATE_Climate_Migration_Analysis_and_Forecasting_Engine
-"""
+"""Compatibility entry point for the installed CLIMATE CLI."""
 
-def main():
-    print("Project initialized successfully.")
+from climate_migration.cli import main
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
