@@ -45,6 +45,8 @@ def create_app(data_path: str | Path | None = None) -> FastAPI:
     )
     configured_path = Path(configured_value)
     configured_api_key = os.getenv("CLIMATE_API_KEY", "").strip()
+    if configured_api_key and len(configured_api_key) < 32:
+        raise RuntimeError("CLIMATE_API_KEY must contain at least 32 characters.")
     app = FastAPI(
         title="CLIMATE Climate Migration Analysis and Forecasting Engine",
         version="0.1.0",
@@ -67,7 +69,8 @@ def create_app(data_path: str | Path | None = None) -> FastAPI:
             if separator and scheme.casefold() == "bearer":
                 supplied_key = credential.strip()
         if supplied_key is None or not hmac.compare_digest(
-            supplied_key, configured_api_key
+            supplied_key.strip().encode("utf-8"),
+            configured_api_key.encode("utf-8"),
         ):
             raise HTTPException(
                 status_code=401,
