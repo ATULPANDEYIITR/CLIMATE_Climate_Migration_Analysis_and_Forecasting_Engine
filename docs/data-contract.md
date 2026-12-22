@@ -19,3 +19,7 @@ Each `(region, year)` pair must be unique. The loader rejects missing required c
 At least five observations are required per region to fit a baseline. The engine attempts a latest-period temporal holdout when the resulting training partition still contains at least five rows. Otherwise, it reports that holdout metrics are unavailable for that region. Forecast scenarios must be later than that region's latest historical observation.
 
 The allowed numerical ranges are input guardrails, not scientific validity thresholds. Users must verify source definitions, units, coverage, missingness, revisions, and comparability before interpreting results.
+
+## API security
+
+When `CLIMATE_API_KEY` is set, the `/api/v1/summary`, `/api/v1/train`, and `/api/v1/forecast` endpoints require the key in `X-API-Key` or `Authorization: Bearer`. The `/`, `/health`, and `/ready` endpoints remain public for service discovery and health probes. If the key is not configured, analysis endpoints are unauthenticated; this mode is intended only for local development. Store deployment keys in the host's secret manager and never commit them.
