@@ -68,6 +68,7 @@ class ClimateMigrationEngine:
         regional_reports: list[dict] = []
         all_actual: list[float] = []
         all_predicted: list[float] = []
+        all_baseline_errors: list[float] = []
 
         ordered_regions = sorted(
             self._by_region.items(), key=lambda pair: pair[0].casefold()
@@ -86,6 +87,9 @@ class ClimateMigrationEngine:
                 "holdout_observations": 0,
                 "mae_people": None,
                 "rmse_people": None,
+                "persistence_baseline_mae_people": None,
+                "persistence_baseline_rmse_people": None,
+                "ridge_mae_improvement_vs_persistence_people": None,
             }
             holdout_size = max(1, math.ceil(len(observations) * 0.2))
             training_rows = observations[:-holdout_size]
@@ -121,6 +125,18 @@ class ClimateMigrationEngine:
                 report["rmse_people"] = float(
                     np.sqrt(np.mean(np.square(errors)))
                 )
+                baseline_prediction = training_rows[-1].net_migration
+                baseline_errors = [baseline_prediction - value for value in actual]
+                report["persistence_baseline_mae_people"] = float(
+                    np.mean(np.abs(baseline_errors))
+                )
+                report["persistence_baseline_rmse_people"] = float(
+                    np.sqrt(np.mean(np.square(baseline_errors)))
+                )
+                report["ridge_mae_improvement_vs_persistence_people"] = (
+                    report["persistence_baseline_mae_people"] - report["mae_people"]
+                )
+                all_baseline_errors.extend(baseline_errors)
                 all_actual.extend(actual)
                 all_predicted.extend(predicted)
             else:
@@ -145,17 +161,31 @@ class ClimateMigrationEngine:
                 "rmse_people": float(
                     np.sqrt(np.mean(np.square(aggregate_errors)))
                 ),
+                "persistence_baseline_mae_people": float(
+                    np.mean(np.abs(all_baseline_errors))
+                ),
+                "persistence_baseline_rmse_people": float(
+                    np.sqrt(np.mean(np.square(all_baseline_errors)))
+                ),
+                "ridge_mae_improvement_vs_persistence_people": float(
+                    np.mean(np.abs(all_baseline_errors))
+                    - np.mean(np.abs(aggregate_errors))
+                ),
             }
         else:
             aggregate = {
                 "holdout_observations": 0,
                 "mae_people": None,
                 "rmse_people": None,
+                "persistence_baseline_mae_people": None,
+                "persistence_baseline_rmse_people": None,
+                "ridge_mae_improvement_vs_persistence_people": None,
             }
         self._training_report = {
             "algorithm": "region_specific_ridge_regression",
             "ridge_alpha": self.alpha,
             "target": "annual_net_migration_people",
+            "temporal_benchmark": "last_observation_persistence",
             "features": [
                 "year_offset",
                 "temperature_anomaly_c",
