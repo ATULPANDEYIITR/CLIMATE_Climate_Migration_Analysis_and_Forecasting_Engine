@@ -13,3 +13,15 @@ All notable project changes are documented here.
 - FastAPI health, summary, training, and forecasting endpoints.
 - Unit and API tests, GitHub Actions CI, and Docker deployment configuration.
 - Documentation of the data contract, assumptions, and model limitations.
+
+## Repository hardening update - 2026-12-22
+
+- Added optional API-key authentication for summary, model-training, and forecast endpoints, with a 32-character minimum when configured.
+- Added service discovery, liveness, and dataset-readiness endpoints.
+- Added HTTP security headers and generic dataset-load errors.
+- Bound local Compose publishing to loopback and passed the API key through the environment.
+- Added a Vercel-compatible FastAPI entrypoint and `.vercelignore` exclusions for local/private data and development artifacts.
+- Added a security policy and weekly Dependabot updates for Python and GitHub Actions dependencies.
+- Added a last-observation persistence benchmark to temporal holdout reports so the ridge baseline can be compared against a simple alternative.
+- Extended API and model tests; added dependency audit and CLI smoke-test steps to CI.
+- Cloud deployment remains pending team access approval and a deployment environment secret. No public deployment is claimed.
