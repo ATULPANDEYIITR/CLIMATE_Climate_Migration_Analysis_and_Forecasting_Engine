@@ -104,4 +104,4 @@ def test_forecast_rejects_duplicate_region_year_scenarios(sample_rows) -> None:
         }
     )
     with pytest.raises(ForecastError, match="Duplicate forecast scenario"):
-        engine.forecast([scenario])
+        engine.forecast([scenario, scenario])

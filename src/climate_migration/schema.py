@@ -44,8 +44,10 @@ def _region(value: Any) -> str:
     if value is None:
         raise DataValidationError("region must not be empty.")
     result = str(value).strip()
-    if not result or len(result) > 120:
-        raise DataValidationError("region must contain 1 to 120 characters.")
+    if not result:
+        raise DataValidationError("region must not be empty.")
+    if len(result) > 120:
+        raise DataValidationError("region must not exceed 120 characters.")
     return result
 
 
