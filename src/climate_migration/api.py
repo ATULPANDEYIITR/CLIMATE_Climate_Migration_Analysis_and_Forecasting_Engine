@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .engine import ClimateMigrationEngine
@@ -87,6 +89,21 @@ def create_app(data_path: str | Path | None = None) -> FastAPI:
                 status_code=503,
                 detail="Dataset is unavailable or invalid.",
             ) from exc
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        """Return strict JSON without echoing rejected input values."""
+        details = [
+            {
+                "loc": [str(part) for part in error.get("loc", ())],
+                "msg": error.get("msg", "Invalid request."),
+                "type": error.get("type", "value_error"),
+            }
+            for error in exc.errors()
+        ]
+        return JSONResponse(status_code=422, content={"detail": details})
 
     @app.middleware("http")
     async def add_security_headers(request: Request, call_next):
