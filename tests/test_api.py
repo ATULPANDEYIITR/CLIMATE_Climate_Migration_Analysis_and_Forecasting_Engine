@@ -90,14 +90,14 @@ def test_forecast_endpoint_rejects_extra_fields(
 def test_analysis_endpoints_require_configured_api_key(
     write_dataset, sample_rows, monkeypatch
 ) -> None:
-    monkeypatch.setenv("CLIMATE_API_KEY", "test-secret-key")
+    monkeypatch.setenv("CLIMATE_API_KEY", "test-secret-key-with-at-least-32-characters")
     client = TestClient(create_app(write_dataset(sample_rows)))
     assert client.get("/api/v1/summary").status_code == 401
     assert client.get(
         "/api/v1/summary", headers={"X-API-Key": "wrong"}
     ).status_code == 401
     response = client.get(
-        "/api/v1/summary", headers={"X-API-Key": "test-secret-key"}
+        "/api/v1/summary", headers={"X-API-Key": "test-secret-key-with-at-least-32-characters"}
     )
     assert response.status_code == 200
 
@@ -105,11 +105,11 @@ def test_analysis_endpoints_require_configured_api_key(
 def test_analysis_accepts_bearer_api_key(
     write_dataset, sample_rows, monkeypatch
 ) -> None:
-    monkeypatch.setenv("CLIMATE_API_KEY", "test-secret-key")
+    monkeypatch.setenv("CLIMATE_API_KEY", "test-secret-key-with-at-least-32-characters")
     client = TestClient(create_app(write_dataset(sample_rows)))
     response = client.get(
         "/api/v1/summary",
-        headers={"Authorization": "Bearer test-secret-key"},
+        headers={"Authorization": "Bearer test-secret-key-with-at-least-32-characters"},
     )
     assert response.status_code == 200
 
@@ -117,7 +117,7 @@ def test_analysis_accepts_bearer_api_key(
 def test_liveness_and_readiness_remain_public_when_api_key_is_enabled(
     tmp_path, monkeypatch
 ) -> None:
-    monkeypatch.setenv("CLIMATE_API_KEY", "test-secret-key")
+    monkeypatch.setenv("CLIMATE_API_KEY", "test-secret-key-with-at-least-32-characters")
     client = TestClient(create_app(tmp_path / "missing.csv"))
     assert client.get("/health").status_code == 200
     assert client.get("/ready").status_code == 503
