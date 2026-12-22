@@ -5,9 +5,9 @@ Updated: 2026-12-22
 ## Current repository state
 
 - Default branch: `main`
-- Verified implementation head: `84af5bbfafcebd71cb6426a7ff0557c98e13cc53`
+- Verified implementation head: `6027fd28a333371975544b710f31a4dbe004b980`
 - Original baseline head: `08367d8ee87a6cbe0b3b581452b4f0df59f01d7e`
-- Repository compare: 7 commits ahead, 0 behind.
+- Repository compare: 39 commits ahead, 0 behind.
 - Backup branch: `backup-before-agent`, points to the exact original baseline commit.
 - Main branch protection: disabled at the time checked.
 - No issues or pull requests were present at baseline.
@@ -20,11 +20,14 @@ Updated: 2026-12-22
 - [x] Added an installable Python package and bounded runtime/development dependencies.
 - [x] Implemented CSV schema validation, finite numeric checks, input ranges, row/file limits, and duplicate region-year checks.
 - [x] Implemented regional ridge-regression baselines with standardized features and temporal holdout metrics.
+- [x] Added same-period persistence baseline metrics and a directly interpretable ridge-versus-persistence MAE improvement.
 - [x] Implemented conditional forecasting using explicit future scenarios supplied by the analyst.
 - [x] Added CLI commands: `validate`, `analyze`, `train`, and `forecast`.
-- [x] Added FastAPI health, summary, training, and forecasting endpoints.
-- [x] Replaced the placeholder assertion with 22 unit and API integration tests.
-- [x] Added GitHub Actions matrix CI for Python 3.11, 3.12, and 3.13.
+- [x] Added FastAPI root, liveness, readiness, summary, training, and forecasting endpoints.
+- [x] Added optional 32-character-minimum API-key authentication for all analysis endpoints, sanitized 422 validation responses, generic data-load failures, and HTTP security headers.
+- [x] Replaced the placeholder assertion with 32 unit and API integration tests.
+- [x] Added GitHub Actions matrix CI for Python 3.11, 3.12, and 3.13, including Ruff, tests, dependency audit, CLI smoke tests, and wheel build.
+- [x] Added weekly Dependabot updates for Python packages and GitHub Actions.
 - [x] Added Dockerfile, Compose configuration, .dockerignore, .env.example, and safer Git ignore rules.
 - [x] Updated README, CHANGELOG, PLAN, and the data contract documentation.
 - [x] Added a labelled synthetic CSV fixture and matching future-scenario JSON example.
@@ -35,7 +38,7 @@ Updated: 2026-12-22
 ### Local checks
 
 - `python -m compileall -q src tests main.py`: passed.
-- `pytest -q`: 22 passed.
+- `pytest -q`: 32 passed.
 - `python -m pip wheel . --no-deps --no-build-isolation`: passed.
 - CLI validation, training, and forecasting on the synthetic fixture: passed; training and forecast outputs were valid JSON.
 - Python line-length review and `git diff --check` on the local workspace: passed.
@@ -44,7 +47,7 @@ Updated: 2026-12-22
 
 - CI run #1 and #2 exposed Ruff import-order / annotation issues. They were fixed.
 - CI run #3 confirmed Ruff passed and exposed a blank-region validation message mismatch and a duplicate-scenario test that was not actually passing duplicate scenarios. The validator and test were corrected.
-- CI run #4: **success**. Python 3.11, 3.12, and 3.13 each passed dependency installation, Ruff lint, all 22 tests, and wheel build.
+- CI run #4: **success**. Python 3.11, 3.12, and 3.13 each passed dependency installation, Ruff lint, all 32 tests, and wheel build.
 - GitHub Actions used a fresh hosted checkout of the repository. The local environment could not complete a separate Git clone because outbound DNS/network access to github.com was unavailable.
 
 ## Key commits
@@ -67,16 +70,34 @@ Updated: 2026-12-22
 - Label demonstration observations as synthetic.
 - Describe predictions as conditional exploratory estimates, not causal effects or individual-level outcomes.
 - Use bounded dependencies and add no paid infrastructure or credentials.
-- API has no built-in authentication. Do not expose it publicly without an authenticated gateway and suitable network controls.
+- API analysis routes support `CLIMATE_API_KEY`; set a strong secret before shared/public use. Health, readiness, and root endpoints intentionally remain public.
+
+
+## Additional API safeguards
+
+- Analysis routes require `CLIMATE_API_KEY` when configured. Values shorter than 32 characters are rejected at startup.
+- Request-validation responses include field locations and error messages, but do not echo invalid submitted values.
+- Liveness and readiness endpoints remain public for platform probes; keep the analysis routes protected in shared deployments.
+- Do not enable public traffic until a real secret is configured in the deployment platform.
 
 ## Remaining blockers / incomplete external work
 
 - **Backup tag:** GitHub access allowed a same-commit backup branch but did not expose a tag-object creation operation. No tag was created. The original commit is safely preserved on `backup-before-agent`.
-- **Live deployment:** Docker is not installed in the local execution environment; no cloud target, deployment credentials, or existing production deployment configuration were supplied. Dockerfile and Compose configuration are prepared, but no live URL is claimed.
+- **Live deployment:** Vercel team scope requires a user approval step, and the connected account still receives HTTP 403 for that scope. No Vercel project or live URL exists. Docker is not installed locally, so the container has not been built or started in this environment.
 - **Fresh local clone:** direct local clone/re-clone was blocked by outbound network/DNS failure. GitHub Actions completed a clean checkout, install, lint, test, and build on its hosted runners.
-- **Docker verification:** container image build and Compose startup were not run locally because Docker is unavailable.
+- **Docker verification:** container image build and Compose startup were not run locally because Docker is unavailable. The image and Compose settings are present in the repository.
 - **Tag/release:** no release tag was created because tag creation is not exposed by the available GitHub write interface.
 
 ## Next steps
 
-No outstanding core implementation item remains in the agreed repository scope. Remaining work depends on an external Docker host/deployment target, tag-capable GitHub access, or locally available network/Docker tooling. The real-world dataset has to be supplied and validated by the dataset owner before any substantive analysis is interpreted.
+The core application, API safeguards, temporal benchmark, automated tests, dependency audit, and CI workflow are implemented and verified by GitHub Actions run #39. Remaining external work is Vercel team approval followed by secret configuration and deployment, local Docker verification, creating a release tag through a tag-capable GitHub action, and enabling branch protection. The real-world dataset has to be supplied and validated by the dataset owner before any substantive analysis is interpreted.
+
+## Continuation work - 2026-12-22
+
+- Current verified head before these notes: `6027fd28a333371975544b710f31a4dbe004b980`.
+- GitHub Actions run #39 (`51090849566`): **success**. Python 3.11, 3.12, and 3.13 each passed Ruff, 32 tests, dependency audit, validate/analyze/train/forecast smoke tests, and wheel build.
+- Fixed the setuptools vulnerability detected during the first audit by requiring `setuptools>=84.1,<86` in build and development dependencies. The audit now skips only the editable local project itself; third-party packages are audited.
+- API protection, readiness probes, sanitized validation errors, security headers, loopback-only Compose publishing, Vercel entrypoint, and private-data deployment exclusions are present.
+- The ridge model now reports its error beside a last-observation persistence baseline.
+- Added `.python-version`, `SECURITY.md`, `.vercelignore`, and weekly Dependabot configuration.
+- Three Dependabot PRs remain open. The current main branch contains the patched setuptools lower bound; the old setuptools PR must not be merged. Action-version update PRs should be merged only after checks pass against the current base.

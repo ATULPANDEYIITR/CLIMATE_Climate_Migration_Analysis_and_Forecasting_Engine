@@ -14,9 +14,9 @@ The engine is an exploratory decision-support tool. It does not establish causal
 - [x] Chronological holdout evaluation that does not train on held-out observations.
 - [x] Future scenario validation and forecast output with clear units and limitations.
 - [x] CLI commands for validation, summary, training, and scenario forecasting.
-- [x] HTTP health, summary, training, and forecast endpoints.
-- [x] Unit and integration tests covering normal, invalid, and boundary cases (22 tests).
-- [x] CI workflow for Python 3.11, 3.12, and 3.13; lint, tests, and wheel build pass.
+- [x] FastAPI root, liveness, readiness, summary, training, and forecast endpoints with optional API-key protection.
+- [x] Unit and integration tests covering normal, invalid, and boundary cases (32 tests).
+- [x] CI workflow for Python 3.11, 3.12, and 3.13; Ruff, tests, pip-audit, CLI smoke tests, and wheel build pass.
 - [x] Container configuration and environment example without credentials.
 - [x] README, changelog, gitignore, and continuity notes updated.
 - [x] Fresh GitHub Actions checkout, dependency installation, test, and package build completed successfully on all supported Python versions.
@@ -44,7 +44,9 @@ The engine is an exploratory decision-support tool. It does not establish causal
 ### P3 - Quality and operations
 - [x] Add meaningful unit and API integration tests.
 - [x] Add linting, dependency bounds, CI, Dockerfile, and Compose configuration.
-- [x] Review input limits, error handling, and secret exclusion.
+- [x] Review input limits, sanitized validation errors, API-key handling, security headers, and secret exclusion.
+- [x] Compare temporal ridge-regression errors with a last-observation persistence benchmark.
+- [x] Configure weekly Dependabot updates and a Python dependency audit.
 
 ### P4 - Documentation and verification
 - [x] Document schema, units, modelling assumptions, limitations, setup, usage, API, and deployment.
@@ -72,6 +74,7 @@ Each region-year pair must be unique. At least five observations per region are 
 ## Modelling decisions
 
 - Fit one ridge-regression baseline per region to avoid silently pooling unlike regional migration systems.
+- Compare the temporal holdout against a baseline that repeats the last value observed in the training partition; positive `ridge_mae_improvement_vs_persistence_people` means lower MAE than persistence.
 - Predict annual net migration in people, using year, temperature anomaly, precipitation anomaly, drought index, and log-transformed exposed population.
 - Standardize features using training-period statistics only.
 - Hold out the latest 20% (at least one row) for temporal evaluation when the training partition still has at least five rows.
@@ -85,11 +88,14 @@ No external data scraping, automatic geocoding, individual-level prediction, cau
 
 ## Final verification record
 
-- Local runtime: Python 3.13.5.
-- Local tests: 22 passed.
-- Local bytecode compilation: passed.
-- Local wheel build: passed.
-- Local CLI smoke tests: validate, train, and forecast passed on the synthetic demo fixture; generated output parsed as JSON.
-- GitHub Actions run #4: success on Python 3.11, 3.12, and 3.13. Every matrix job passed dependency installation, Ruff lint, 22 tests, and wheel build.
 - Original repository head: `08367d8ee87a6cbe0b3b581452b4f0df59f01d7e`.
-- Verified implementation head before this documentation update: `84af5bbfafcebd71cb6426a7ff0557c98e13cc53`.
+- Original head is preserved exactly by branch `backup-before-agent`.
+- Final implementation head before this documentation-only update: `6027fd28a333371975544b710f31a4dbe004b980`.
+- GitHub Actions run #39: `success` on Python 3.11, 3.12, and 3.13. Each job passed dependency installation, Ruff, all 32 tests, `pip-audit --skip-editable`, four CLI smoke commands, and wheel creation.
+- The dependency audit found an affected setuptools version in the build environment. The build and development requirements now require `setuptools>=84.1,<86`; the subsequent three-version audit passed.
+- Model validation: the 32-test suite covers normal and invalid data, API authentication and readiness, input errors, model training, persistence benchmarking, forecast validation, CLI behaviour, and the Vercel entrypoint.
+- No real climate/migration dataset was supplied. The only example fixture is synthetic and is not evidence.
+- Docker is not installed in the current execution environment, so container build/startup was not verified locally.
+- Vercel project access is still blocked by pending team authorization; no cloud deployment is live or claimed.
+- No Git tag or GitHub Release was created because the available connected GitHub write operations do not include tag creation.
+- Main branch remains unprotected; branch-protection configuration was not available through the connected GitHub write operations.

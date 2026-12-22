@@ -25,3 +25,8 @@ All notable project changes are documented here.
 - Added a last-observation persistence benchmark to temporal holdout reports so the ridge baseline can be compared against a simple alternative.
 - Extended API and model tests; added dependency audit and CLI smoke-test steps to CI.
 - Cloud deployment remains pending team access approval and a deployment environment secret. No public deployment is claimed.
+
+- The API now returns sanitized validation errors and protects analysis endpoints with an optional strong API key.
+- Added `/ready`, security headers, loopback-only container publishing, and Vercel deployment exclusions.
+- Added a persistence benchmark alongside ridge-regression holdout metrics.
+- Upgraded setuptools requirements to patched `>=84.1,<86` after the automated audit detected vulnerable versions.
