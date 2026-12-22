@@ -5,7 +5,7 @@ Updated: 2026-12-22
 ## Current repository state
 
 - Default branch: `main`
-- Verified implementation head: `6027fd28a333371975544b710f31a4dbe004b980`
+- Verified implementation head: `8a15c1a32c875df28cc62b98eaa2db0bade285c2`
 - Original baseline head: `08367d8ee87a6cbe0b3b581452b4f0df59f01d7e`
 - Repository compare: 39 commits ahead, 0 behind.
 - Backup branch: `backup-before-agent`, points to the exact original baseline commit.
@@ -101,3 +101,10 @@ The core application, API safeguards, temporal benchmark, automated tests, depen
 - The ridge model now reports its error beside a last-observation persistence baseline.
 - Added `.python-version`, `SECURITY.md`, `.vercelignore`, and weekly Dependabot configuration.
 - Three Dependabot PRs remain open. The current main branch contains the patched setuptools lower bound; the old setuptools PR must not be merged. Action-version update PRs should be merged only after checks pass against the current base.
+
+## Final CI and dependency maintenance update
+
+- GitHub Actions run #41 (`51091567070`): **success** on Python 3.11, 3.12, and 3.13. Each matrix job passed with `actions/checkout@v7` and `actions/setup-python@v7`, Ruff, 32 tests, `pip-audit --skip-editable`, four CLI smoke workflows, and wheel creation.
+- The two action-update Dependabot PRs (#1 and #2) were superseded by the same upgrades committed directly to `main` and then closed. The setuptools PR (#3) was closed because its proposed lower bound still allowed vulnerable setuptools versions; `main` requires `>=84.1,<86`.
+- No open Dependabot PR remains from this maintenance batch.
+- Workflow warning from the old Node 20-targeted action releases is addressed by the v7 action upgrade.

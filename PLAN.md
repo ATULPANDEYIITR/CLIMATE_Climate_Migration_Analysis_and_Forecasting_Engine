@@ -91,7 +91,7 @@ No external data scraping, automatic geocoding, individual-level prediction, cau
 - Original repository head: `08367d8ee87a6cbe0b3b581452b4f0df59f01d7e`.
 - Original head is preserved exactly by branch `backup-before-agent`.
 - Final implementation head before this documentation-only update: `6027fd28a333371975544b710f31a4dbe004b980`.
-- GitHub Actions run #39: `success` on Python 3.11, 3.12, and 3.13. Each job passed dependency installation, Ruff, all 32 tests, `pip-audit --skip-editable`, four CLI smoke commands, and wheel creation.
+- GitHub Actions run #39 and run #41: `success` on Python 3.11, 3.12, and 3.13. Run #41 also verified `actions/checkout@v7` and `actions/setup-python@v7`. Each job passed dependency installation, Ruff, all 32 tests, `pip-audit --skip-editable`, four CLI smoke commands, and wheel creation.
 - The dependency audit found an affected setuptools version in the build environment. The build and development requirements now require `setuptools>=84.1,<86`; the subsequent three-version audit passed.
 - Model validation: the 32-test suite covers normal and invalid data, API authentication and readiness, input errors, model training, persistence benchmarking, forecast validation, CLI behaviour, and the Vercel entrypoint.
 - No real climate/migration dataset was supplied. The only example fixture is synthetic and is not evidence.
@@ -99,3 +99,4 @@ No external data scraping, automatic geocoding, individual-level prediction, cau
 - Vercel project access is still blocked by pending team authorization; no cloud deployment is live or claimed.
 - No Git tag or GitHub Release was created because the available connected GitHub write operations do not include tag creation.
 - Main branch remains unprotected; branch-protection configuration was not available through the connected GitHub write operations.
+- Dependabot PRs #1, #2, and #3 were closed as superseded by the tested direct changes on `main`.

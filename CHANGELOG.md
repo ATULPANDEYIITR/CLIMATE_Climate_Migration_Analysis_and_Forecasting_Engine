@@ -30,3 +30,6 @@ All notable project changes are documented here.
 - Added `/ready`, security headers, loopback-only container publishing, and Vercel deployment exclusions.
 - Added a persistence benchmark alongside ridge-regression holdout metrics.
 - Upgraded setuptools requirements to patched `>=84.1,<86` after the automated audit detected vulnerable versions.
+
+- Upgraded `actions/checkout` and `actions/setup-python` to v7 and verified the updated workflow on the full Python 3.11-3.13 matrix.
+- Closed three superseded Dependabot pull requests after applying the tested changes to `main`.
