@@ -27,6 +27,13 @@ def test_training_uses_temporal_holdout_and_returns_metrics(sample_rows) -> None
     assert report["aggregate_temporal_holdout"]["holdout_observations"] == 2
     assert report["aggregate_temporal_holdout"]["mae_people"] >= 0
     assert report["regions"][0]["validation_method"] == "temporal_holdout"
+    assert report["temporal_benchmark"] == "last_observation_persistence"
+    assert report["aggregate_temporal_holdout"]["persistence_baseline_mae_people"] >= 0
+    assert isinstance(
+        report["aggregate_temporal_holdout"]["ridge_mae_improvement_vs_persistence_people"],
+        float,
+    )
+    assert report["regions"][0]["persistence_baseline_rmse_people"] >= 0
 
 
 def test_forecast_is_finite_and_labels_sign_convention(sample_rows) -> None:
