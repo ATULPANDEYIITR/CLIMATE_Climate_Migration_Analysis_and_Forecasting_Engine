@@ -9,9 +9,10 @@ Thumbs.db
 # Logs
 *.log
 
-# Environment files
+# Environment files (keep the documented template)
 .env
 .env.*
+!.env.example
 
 # Python
 .venv/
@@ -26,6 +27,12 @@ htmlcov/
 *.egg-info/
 dist/
 build/
+
+# Local datasets and generated results
+data/*
+!data/.gitkeep
+outputs/
+models/
 
 # Jupyter
 .ipynb_checkpoints/
