@@ -5,9 +5,10 @@ services:
     image: climate-migration-engine:local
     container_name: climate-migration-api
     ports:
-      - "${CLIMATE_API_PORT:-8000}:8000"
+      - "127.0.0.1:${CLIMATE_API_PORT:-8000}:8000"
     environment:
       CLIMATE_DATA_PATH: ${CLIMATE_DATA_PATH:-data/climate_migration.csv}
+      CLIMATE_API_KEY: ${CLIMATE_API_KEY:-}
     volumes:
       - ./data:/app/data:ro
     read_only: true
