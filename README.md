@@ -124,7 +124,9 @@ uvicorn climate_migration.api:app --host 127.0.0.1 --port 8000
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/health` | Liveness and whether the configured dataset file exists. |
+| `GET` | `/` | Service name and operational endpoint links. |
+| `GET` | `/health` | Public liveness probe and whether a dataset file is configured. |
+| `GET` | `/ready` | Public readiness probe that verifies the dataset can be loaded. |
 | `GET` | `/api/v1/summary` | Historical dataset summary. |
 | `POST` | `/api/v1/train` | Fit regional models and return temporal holdout metrics. |
 | `POST` | `/api/v1/forecast` | Forecast supplied future scenarios. |
@@ -147,7 +149,9 @@ Example forecast request:
 }
 ```
 
-The API returns HTTP 503 when the configured dataset cannot be loaded and HTTP 422 for invalid training or forecast requests. It has no built-in authentication. Do not expose it directly to the public internet; place it behind an authenticated gateway and suitable network controls before shared or production use.
+The API returns HTTP 503 when the configured dataset cannot be loaded and HTTP 422 for invalid training or forecast requests. `/health` is a liveness probe; `/ready` checks the configured CSV and returns HTTP 503 when it is missing or invalid.
+
+Set `CLIMATE_API_KEY` to require authentication on `/api/v1/summary`, `/api/v1/train`, and `/api/v1/forecast`. Clients can send the key in `X-API-Key` or as a Bearer token. The root, liveness, and readiness routes remain public for platform health checks. When the variable is absent, the analysis routes are unauthenticated for local development. Set a strong secret before any shared or public deployment, store it in the host's secret manager, and never commit it. The service does not implement user accounts or per-user authorization.
 
 ## Configuration
 
@@ -155,6 +159,7 @@ The API returns HTTP 503 when the configured dataset cannot be loaded and HTTP 4
 | --- | --- | --- |
 | `CLIMATE_DATA_PATH` | `data/climate_migration.csv` | Path to the historical CSV dataset. |
 | `CLIMATE_API_PORT` | `8000` | Host port mapped to the API container. |
+| `CLIMATE_API_KEY` | Empty | Optional API key. Set a strong secret to protect analysis routes. |
 
 Copy `.env.example` to `.env` and adjust the values for local container use. `.env` and local data files are ignored by Git. Never put credentials in a dataset or commit a private dataset.
 
@@ -215,9 +220,18 @@ Place the historical file at `data/climate_migration.csv`. Copy `.env.example` t
 docker compose up --build -d
 ```
 
-The API is published on `http://localhost:8000` by default. Check `http://localhost:8000/health`. The dataset directory is mounted read-only. The image runs as a non-root user, and the Compose service drops Linux capabilities and uses a read-only root filesystem. This is a container configuration only; this repository does not provision a cloud host or publish a live service.
+The API is published on `http://127.0.0.1:8000` by default. Check `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/ready`. The dataset directory is mounted read-only. The Compose port is bound to localhost, not every network interface. The image runs as a non-root user, and the Compose service drops Linux capabilities and uses a read-only root filesystem. This is a container configuration only; this repository does not provision a cloud host or publish a live service.
+
+## Vercel deployment
+
+The repository includes a root `app.py` entrypoint and declares FastAPI in `requirements.txt` and `pyproject.toml`. Vercel currently detects FastAPI projects from these dependency manifests and serves the exported `app` instance as a Python Function. Import the GitHub repository into a Vercel project and keep the project root at the repository root.
+
+For a demonstration deployment only, set `CLIMATE_DATA_PATH=examples/synthetic_demo.csv`. This intentionally uses labelled synthetic observations; it is not a substitute for a real dataset. Before deploying, add a strong `CLIMATE_API_KEY` as a Vercel environment secret for Preview and Production, then deploy. Verify `/health` and `/ready`, and call `/api/v1/summary` with the `X-API-Key` header. The example CSV is bundled with the repository, so it can be read by the function. Do not assume local disk is persistent on a serverless host; a real dataset should be connected through a suitable managed data source or secure object storage.
+
+Vercel account/team approval and project creation are external account actions. This repository change does not create a Vercel project or assert that a live deployment exists. Review current hosting limits and pricing before enabling public traffic.
 
 ## Troubleshooting
+
 
 - **`Cannot access dataset`**: check `CLIMATE_DATA_PATH`, file permissions, and whether the file exists inside the container.
 - **`missing required columns`**: compare the CSV header with the data contract; column names are case-sensitive.
