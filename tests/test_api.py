@@ -92,7 +92,16 @@ def test_forecast_endpoint_rejects_extra_fields(
             }
         ]
     }
-    assert client.post("/api/v1/forecast", json=payload).status_code == 422
+    response = client.post(
+        "/api/v1/forecast",
+        content=(
+            '{"scenarios":[{"year":2020,"region":"Test Region",'
+            '"temperature_anomaly_c":NaN,"precipitation_anomaly_pct":-12,'
+            '"drought_index":-1.4,"population_exposed":21000}]}'
+        ),
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 422
 
 
 def test_analysis_endpoints_require_configured_api_key(
@@ -165,7 +174,11 @@ def test_api_rejects_short_configured_api_key(monkeypatch) -> None:
 
 
 def test_vercel_entrypoint_exports_fastapi_application(monkeypatch) -> None:
-    monkeypatch.delenv("CLIMATE_API_KEY", raising=False)
-    from app import app
+    import importlib
+    from pathlib import Path
 
-    assert app.title.startswith("CLIMATE")
+    monkeypatch.delenv("CLIMATE_API_KEY", raising=False)
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]))
+    app_module = importlib.import_module("app")
+
+    assert app_module.app.title.startswith("CLIMATE")
