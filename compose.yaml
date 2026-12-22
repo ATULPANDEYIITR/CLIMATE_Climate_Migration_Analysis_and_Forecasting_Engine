@@ -7,7 +7,7 @@ services:
     ports:
       - "${CLIMATE_API_PORT:-8000}:8000"
     environment:
-      CLIMATE_DATA_PATH: /app/data/climate_migration.csv
+      CLIMATE_DATA_PATH: ${CLIMATE_DATA_PATH:-data/climate_migration.csv}
     volumes:
       - ./data:/app/data:ro
     read_only: true

@@ -1,0 +1,11 @@
+year,region,temperature_anomaly_c,precipitation_anomaly_pct,drought_index,population_exposed,net_migration
+2010,Demo Region,0.10,2.0,-0.1,12000,140
+2011,Demo Region,0.15,1.0,-0.2,12500,155
+2012,Demo Region,0.25,-3.0,-0.4,13000,165
+2013,Demo Region,0.30,-5.0,-0.6,13800,172
+2014,Demo Region,0.35,-7.0,-0.8,14500,190
+2015,Demo Region,0.45,-9.0,-1.0,15100,205
+2016,Demo Region,0.55,-6.0,-0.7,15800,218
+2017,Demo Region,0.60,-10.0,-1.2,16600,230
+2018,Demo Region,0.70,-12.0,-1.4,17400,244
+2019,Demo Region,0.75,-8.0,-1.0,18200,250
