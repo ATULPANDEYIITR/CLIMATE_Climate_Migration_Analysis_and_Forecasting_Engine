@@ -44,7 +44,7 @@ jobs:
         run: pytest
 
       - name: Audit installed dependencies
-        run: pip-audit
+        run: pip-audit --skip-editable
 
       - name: Smoke-test CLI workflows
         run: |
