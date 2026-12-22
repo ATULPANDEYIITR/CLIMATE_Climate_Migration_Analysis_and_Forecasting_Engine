@@ -6,6 +6,7 @@ import hmac
 import logging
 import os
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
@@ -54,8 +55,8 @@ def create_app(data_path: str | Path | None = None) -> FastAPI:
     )
 
     def require_api_key(
-        x_api_key: str | None = Header(default=None, alias="X-API-Key"),
-        authorization: str | None = Header(default=None),
+        x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
+        authorization: Annotated[str | None, Header()] = None,
     ) -> None:
         """Protect analysis routes when an API key is configured."""
         if not configured_api_key:
