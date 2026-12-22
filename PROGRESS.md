@@ -2,48 +2,81 @@
 
 Updated: 2026-12-22
 
-## Completed
-
-- [x] Verified repository is public and accessible.
-- [x] Confirmed the connected GitHub account has admin and push permissions.
-- [x] Confirmed default branch is `main`; branch protection is disabled.
-- [x] Created `backup-before-agent` at original commit `08367d8ee87a6cbe0b3b581452b4f0df59f01d7e`.
-- [x] Inspected all seven tracked paths, the two-commit history, issues, pull requests, and branch status.
-- [x] Recorded the original baseline: starter-only Python entry point, empty dependency list, placeholder test, no CI, no dataset, no application modules.
-- [x] Created the implementation plan and definition-of-done checklist.
-
-## Baseline
+## Current repository state
 
 - Default branch: `main`
-- Original head: `08367d8ee87a6cbe0b3b581452b4f0df59f01d7e`
-- Original latest commit: `Initialize project structure`
-- Existing test: `tests/test_main.py` contains only `assert True`.
-- Dependencies: none declared.
-- CI/workflows: none found in the repository tree.
-- Issues / pull requests: none found.
+- Verified implementation head: `84af5bbfafcebd71cb6426a7ff0557c98e13cc53`
+- Original baseline head: `08367d8ee87a6cbe0b3b581452b4f0df59f01d7e`
+- Repository compare: 7 commits ahead, 0 behind.
+- Backup branch: `backup-before-agent`, points to the exact original baseline commit.
+- Main branch protection: disabled at the time checked.
+- No issues or pull requests were present at baseline.
 
-## Decisions
+## Completed work
 
-- Build a Python package, CLI, and lightweight HTTP API within the repository's stated climate-migration purpose.
-- Use regional ridge-regression baselines with temporal holdout evaluation.
-- Require explicit future climate scenarios; do not invent climate projections or migrate data from external services.
-- Label any demonstration data as synthetic.
-- Document model outputs as conditional exploratory estimates, not causal claims.
-- Use bounded dependencies and avoid credentials or paid infrastructure.
+- [x] Verified public repository access and admin/push permissions.
+- [x] Inspected the original tracked files, two-commit history, issues, pull requests, branch state, and workflow state.
+- [x] Preserved the original commit through the `backup-before-agent` branch.
+- [x] Added an installable Python package and bounded runtime/development dependencies.
+- [x] Implemented CSV schema validation, finite numeric checks, input ranges, row/file limits, and duplicate region-year checks.
+- [x] Implemented regional ridge-regression baselines with standardized features and temporal holdout metrics.
+- [x] Implemented conditional forecasting using explicit future scenarios supplied by the analyst.
+- [x] Added CLI commands: `validate`, `analyze`, `train`, and `forecast`.
+- [x] Added FastAPI health, summary, training, and forecasting endpoints.
+- [x] Replaced the placeholder assertion with 22 unit and API integration tests.
+- [x] Added GitHub Actions matrix CI for Python 3.11, 3.12, and 3.13.
+- [x] Added Dockerfile, Compose configuration, .dockerignore, .env.example, and safer Git ignore rules.
+- [x] Updated README, CHANGELOG, PLAN, and the data contract documentation.
+- [x] Added a labelled synthetic CSV fixture and matching future-scenario JSON example.
+- [x] Performed a basic secret-pattern scan; no likely secrets were found.
 
-## Limitations
+## Verification
 
-- The connected GitHub tools can read/write repository contents and refs but do not expose a local shell, clone operation, package installer, or direct Python test runner.
-- The available GitHub write API does not expose Git tag-object creation. The starting commit is preserved by a same-commit backup branch; no tag is claimed.
-- Baseline tests could not be executed in this session. CI will be added and its actual result recorded after GitHub runs it.
-- A fresh local clone/reinstall/rebuild cannot be performed through the available GitHub connector.
+### Local checks
 
-## Pending
+- `python -m compileall -q src tests main.py`: passed.
+- `pytest -q`: 22 passed.
+- `python -m pip wheel . --no-deps --no-build-isolation`: passed.
+- CLI validation, training, and forecasting on the synthetic fixture: passed; training and forecast outputs were valid JSON.
+- Python line-length review and `git diff --check` on the local workspace: passed.
 
-- [ ] Implement validated data ingestion and modelling core.
-- [ ] Add CLI and HTTP API.
-- [ ] Replace placeholder tests with meaningful coverage.
-- [ ] Add CI, packaging, Docker configuration, and environment example.
-- [ ] Complete README and changelog.
-- [ ] Verify push and inspect CI results.
-- [ ] Reconcile definition-of-done items and record any remaining limits.
+### GitHub Actions
+
+- CI run #1 and #2 exposed Ruff import-order / annotation issues. They were fixed.
+- CI run #3 confirmed Ruff passed and exposed a blank-region validation message mismatch and a duplicate-scenario test that was not actually passing duplicate scenarios. The validator and test were corrected.
+- CI run #4: **success**. Python 3.11, 3.12, and 3.13 each passed dependency installation, Ruff lint, all 22 tests, and wheel build.
+- GitHub Actions used a fresh hosted checkout of the repository. The local environment could not complete a separate Git clone because outbound DNS/network access to github.com was unavailable.
+
+## Key commits
+
+| Commit | Purpose |
+| --- | --- |
+| `1d80ed140172968941522226294622a2c56a5eb1` | `docs: define implementation plan and baseline` |
+| `c4a6320a834e9ccc56e8721b79d6dcc41b4a5c7f` | `feat: build regional climate migration analysis engine` |
+| `3dd1a98d14b4dbffd0c32ad8a5ad97a63bc7ef94` | `test: add validation modelling and api coverage` |
+| `5a12f4050ef22df5282840be6b35c0106d104a79` | `ci: add python quality checks and container deployment` |
+| `c7f7f723400c7ad72924f7b0c04a9b3ef3482fc0` | `docs: document workflows data contract and deployment` |
+| `b6ad3e66527a7e5ddbe8b433d2f07f23287c1e4c` | `style: correct lint issues reported by ci` |
+| `84af5bbfafcebd71cb6426a7ff0557c98e13cc53` | `fix: tighten region validation and test duplicate scenarios` |
+
+## Decisions and modelling boundaries
+
+- Build a Python package, CLI, and lightweight HTTP API within the climate-migration purpose.
+- Use independent regional ridge-regression baselines rather than silently pooling unlike regions.
+- Require explicit future climate and exposed-population assumptions from the user; no synthetic projections are generated by the engine.
+- Label demonstration observations as synthetic.
+- Describe predictions as conditional exploratory estimates, not causal effects or individual-level outcomes.
+- Use bounded dependencies and add no paid infrastructure or credentials.
+- API has no built-in authentication. Do not expose it publicly without an authenticated gateway and suitable network controls.
+
+## Remaining blockers / incomplete external work
+
+- **Backup tag:** GitHub access allowed a same-commit backup branch but did not expose a tag-object creation operation. No tag was created. The original commit is safely preserved on `backup-before-agent`.
+- **Live deployment:** Docker is not installed in the local execution environment; no cloud target, deployment credentials, or existing production deployment configuration were supplied. Dockerfile and Compose configuration are prepared, but no live URL is claimed.
+- **Fresh local clone:** direct local clone/re-clone was blocked by outbound network/DNS failure. GitHub Actions completed a clean checkout, install, lint, test, and build on its hosted runners.
+- **Docker verification:** container image build and Compose startup were not run locally because Docker is unavailable.
+- **Tag/release:** no release tag was created because tag creation is not exposed by the available GitHub write interface.
+
+## Next steps
+
+No outstanding core implementation item remains in the agreed repository scope. Remaining work depends on an external Docker host/deployment target, tag-capable GitHub access, or locally available network/Docker tooling. The real-world dataset has to be supplied and validated by the dataset owner before any substantive analysis is interpreted.

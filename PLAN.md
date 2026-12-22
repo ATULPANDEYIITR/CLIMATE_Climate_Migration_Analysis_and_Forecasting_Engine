@@ -8,49 +8,50 @@ The engine is an exploratory decision-support tool. It does not establish causal
 
 ## Definition of done
 
-- [ ] Installable Python package with declared and bounded dependencies.
-- [ ] Strict CSV schema, row validation, duplicate detection, and actionable errors.
-- [ ] Region-specific baseline regression with deterministic preprocessing.
-- [ ] Chronological holdout evaluation that does not train on held-out observations.
-- [ ] Future scenario validation and forecast output with clear units and limitations.
-- [ ] CLI commands for validation, summary, training, and scenario forecasting.
-- [ ] HTTP health, summary, training, and forecast endpoints.
-- [ ] Unit and integration tests covering normal, invalid, and boundary cases.
-- [ ] CI workflow for supported Python versions, linting, tests, and package build.
-- [ ] Container configuration and environment example without credentials.
-- [ ] README, changelog, gitignore, and continuity notes updated.
-- [ ] Fresh-install/build/test verification and CI result recorded where available.
-- [ ] Release tag created only after all checks pass and only if tag creation is available.
+- [x] Installable Python package with declared and bounded dependencies.
+- [x] CSV schema, row validation, duplicate detection, finite-value checks, and actionable errors.
+- [x] Region-specific ridge-regression baseline with deterministic preprocessing.
+- [x] Chronological holdout evaluation that does not train on held-out observations.
+- [x] Future scenario validation and forecast output with clear units and limitations.
+- [x] CLI commands for validation, summary, training, and scenario forecasting.
+- [x] HTTP health, summary, training, and forecast endpoints.
+- [x] Unit and integration tests covering normal, invalid, and boundary cases (22 tests).
+- [x] CI workflow for Python 3.11, 3.12, and 3.13; lint, tests, and wheel build pass.
+- [x] Container configuration and environment example without credentials.
+- [x] README, changelog, gitignore, and continuity notes updated.
+- [x] Fresh GitHub Actions checkout, dependency installation, test, and package build completed successfully on all supported Python versions.
+- [ ] Release tag: the available GitHub write interface does not expose tag creation. The original commit is preserved by the `backup-before-agent` branch.
 
 ## Prioritized milestones
 
 ### P0 - Repository safety and baseline
-- Verify repository access and default branch.
-- Preserve the original commit before editing.
-- Inspect tracked files, history, issues, pull requests, and workflows.
-- Record baseline and tool limitations.
+- [x] Verify repository access and default branch.
+- [x] Preserve the original commit before editing.
+- [x] Inspect tracked files, history, issues, pull requests, and workflows.
+- [x] Record baseline and tool limitations.
 
 ### P1 - Data and modelling core
-- Define the CSV contract and data validation.
-- Implement region-wise ridge regression using explicit climate and exposure features.
-- Implement chronological holdout metrics and future-scenario validation.
-- Keep synthetic data clearly separated from real observations.
+- [x] Define the CSV contract and data validation.
+- [x] Implement region-wise ridge regression using explicit climate and exposure features.
+- [x] Implement chronological holdout metrics and future-scenario validation.
+- [x] Keep synthetic data clearly separated from real observations.
 
 ### P2 - Interfaces
-- Add a CLI for validate, analyze, train, and forecast workflows.
-- Add a small FastAPI service with health and versioned API endpoints.
-- Return actionable errors and avoid loading or downloading external data implicitly.
+- [x] Add a CLI for validate, analyze, train, and forecast workflows.
+- [x] Add a FastAPI service with health and versioned API endpoints.
+- [x] Return actionable errors and avoid loading or downloading external data implicitly.
 
 ### P3 - Quality and operations
-- Add meaningful unit and API integration tests.
-- Add linting, dependency bounds, CI, Dockerfile, and Compose configuration.
-- Review input limits, error handling, and secret exclusion.
+- [x] Add meaningful unit and API integration tests.
+- [x] Add linting, dependency bounds, CI, Dockerfile, and Compose configuration.
+- [x] Review input limits, error handling, and secret exclusion.
 
 ### P4 - Documentation and verification
-- Document schema, units, modelling assumptions, limitations, setup, usage, API, and deployment.
-- Run local tests/build if an execution environment is available; otherwise rely on CI and report the limitation.
-- Re-clone and verify from README instructions if repository execution access is available.
-- Record final CI status and remaining blockers.
+- [x] Document schema, units, modelling assumptions, limitations, setup, usage, API, and deployment.
+- [x] Run local tests and package build.
+- [x] Verify a clean GitHub Actions checkout, dependency installation, lint, tests, and builds on three Python versions.
+- [x] Record final CI status and remaining blockers.
+- [ ] Run Docker locally and deploy to a live host: Docker is not installed in the available local environment, and no deployment target or credentials were configured.
 
 ## Data contract
 
@@ -81,3 +82,14 @@ Each region-year pair must be unique. At least five observations per region are 
 ## Scope boundaries
 
 No external data scraping, automatic geocoding, individual-level prediction, causal inference, migration-policy recommendations, hosted deployment, paid service, or fabricated real-world dataset is in scope. A small, clearly labelled synthetic fixture may be used only for examples and automated tests.
+
+## Final verification record
+
+- Local runtime: Python 3.13.5.
+- Local tests: 22 passed.
+- Local bytecode compilation: passed.
+- Local wheel build: passed.
+- Local CLI smoke tests: validate, train, and forecast passed on the synthetic demo fixture; generated output parsed as JSON.
+- GitHub Actions run #4: success on Python 3.11, 3.12, and 3.13. Every matrix job passed dependency installation, Ruff lint, 22 tests, and wheel build.
+- Original repository head: `08367d8ee87a6cbe0b3b581452b4f0df59f01d7e`.
+- Verified implementation head before this documentation update: `84af5bbfafcebd71cb6426a7ff0557c98e13cc53`.
