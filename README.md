@@ -100,7 +100,7 @@ CLI results are JSON on standard output. Invalid input returns exit code 2 and w
 
 The baseline is a separate ridge-regression model for each region. It uses year offset, temperature anomaly, precipitation anomaly, drought index, and log-transformed exposed population. Numeric features are standardized using training-period statistics only. The default ridge penalty is 1.0.
 
-For regions with enough history, the latest 20% of observations (at least one row) are held out in chronological order. The training partition must retain at least five observations. Mean absolute error (MAE) and root mean squared error (RMSE) are reported in people. The final model is then fitted on all historical observations in that region.
+For regions with enough history, the latest 20% of observations (at least one row) are held out in chronological order. The training partition must retain at least five observations. Mean absolute error (MAE) and root mean squared error (RMSE) are reported in people. Each regional result is also compared with a last-observation persistence benchmark that repeats the final training-period migration value across the holdout. `ridge_mae_improvement_vs_persistence_people` is positive when ridge regression has lower MAE than that benchmark and negative when it performs worse. The final model is then fitted on all historical observations in that region.
 
 A temporal holdout is an internal check, not evidence of external validity. Model quality depends on observation count, measurement consistency, omitted drivers, structural changes, and scenario assumptions. The system does not produce confidence intervals, causal estimates, or policy recommendations.
 
