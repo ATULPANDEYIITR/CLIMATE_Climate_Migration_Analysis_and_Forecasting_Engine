@@ -112,3 +112,13 @@ def test_forecast_rejects_duplicate_region_year_scenarios(sample_rows) -> None:
     )
     with pytest.raises(ForecastError, match="Duplicate forecast scenario"):
         engine.forecast([scenario, scenario])
+
+
+def test_training_reports_benchmark_unavailable_with_short_history(sample_rows) -> None:
+    records = [ClimateMigrationRecord.from_mapping(row) for row in sample_rows[:5]]
+    report = ClimateMigrationEngine(records).train()
+    region = report["regions"][0]
+    assert region["validation_method"] == "not_available_insufficient_history"
+    assert region["mae_people"] is None
+    assert region["persistence_baseline_mae_people"] is None
+    assert report["aggregate_temporal_holdout"]["mae_people"] is None
