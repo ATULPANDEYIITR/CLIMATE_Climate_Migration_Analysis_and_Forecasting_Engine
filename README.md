@@ -149,9 +149,9 @@ Example forecast request:
 }
 ```
 
-The API returns HTTP 503 when the configured dataset cannot be loaded and HTTP 422 for invalid training or forecast requests. `/health` is a liveness probe; `/ready` checks the configured CSV and returns HTTP 503 when it is missing or invalid.
+The API returns HTTP 503 when the configured dataset cannot be loaded and HTTP 422 for invalid training or forecast requests. Validation errors include field locations and messages without echoing rejected input values. `/health` is a liveness probe; `/ready` checks the configured CSV and returns HTTP 503 when it is missing or invalid.
 
-Set `CLIMATE_API_KEY` to require authentication on `/api/v1/summary`, `/api/v1/train`, and `/api/v1/forecast`. The configured key must contain at least 32 characters. Clients can send the key in `X-API-Key` or as a Bearer token. The root, liveness, and readiness routes remain public for platform health checks. When the variable is absent, the analysis routes are unauthenticated for local development. Set a strong secret before any shared or public deployment, store it in the host's secret manager, and never commit it.Generate a suitable key locally with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Add the generated value as a secret named `CLIMATE_API_KEY` in the hosting platform; do not paste it into repository files. The service does not implement user accounts or per-user authorization.
+Set `CLIMATE_API_KEY` to require authentication on `/api/v1/summary`, `/api/v1/train`, and `/api/v1/forecast`. The configured key must contain at least 32 characters. Clients can send the key in `X-API-Key` or as a Bearer token. The root, liveness, and readiness routes remain public for platform health checks. When the variable is absent, the analysis routes are unauthenticated for local development. Set a strong secret before any shared or public deployment, store it in the host's secret manager, and never commit it. Generate a suitable key locally with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Add the generated value as a secret named `CLIMATE_API_KEY` in the hosting platform; do not paste it into repository files. The service does not implement user accounts or per-user authorization.
 
 ## Configuration
 

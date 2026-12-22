@@ -153,6 +153,9 @@ def test_forecast_rejects_non_finite_scenario_values(
         headers={"Content-Type": "application/json"},
     )
     assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][-1] == "temperature_anomaly_c"
+    assert "NaN" not in response.text
+    assert "nan" not in response.text.casefold()
 
 
 def test_api_rejects_short_configured_api_key(monkeypatch) -> None:
